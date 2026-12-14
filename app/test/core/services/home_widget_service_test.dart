@@ -626,7 +626,7 @@ void main() {
     });
 
     test('carries every themed role from the palette, plus brightness', () {
-      const palette = AppColorPalette.calmingLight;
+      const palette = AppColorPalette.sportLight;
       final data = widgetThemeData(palette);
       expect(
           data[kWidgetKeyThemeBackground], widgetColorHex(palette.background));
@@ -647,7 +647,9 @@ void main() {
 
     test('on-primary matches the app\'s filled-button ink', () {
       for (final brightness in Brightness.values) {
-        final palette = AppColorPalette.forBrightness(brightness);
+        final palette = (brightness == Brightness.dark
+            ? AppColorPalette.sportDark
+            : AppColorPalette.sportLight);
         expect(widgetThemeData(palette)[kWidgetKeyThemeOnPrimary],
             widgetColorHex(AppTheme.primaryButtonForeground(palette)),
             reason: '$brightness');
@@ -671,9 +673,7 @@ void main() {
     });
 
     test('the dark theme reports isDark', () {
-      expect(
-          widgetThemeData(
-              AppColorPalette.carbonMonoDark)[kWidgetKeyThemeIsDark],
+      expect(widgetThemeData(AppColorPalette.sportDark)[kWidgetKeyThemeIsDark],
           isTrue);
     });
   });
@@ -682,9 +682,9 @@ void main() {
     test('is no-op safe with no platform plugin, and remembers the theme',
         () async {
       final service = HomeWidgetService();
-      await service.publishTheme(AppColorPalette.carbonMonoDark);
+      await service.publishTheme(AppColorPalette.sportDark);
       expect(service.publishedThemeData,
-          widgetThemeData(AppColorPalette.carbonMonoDark));
+          widgetThemeData(AppColorPalette.sportDark));
     });
   });
 
@@ -702,12 +702,12 @@ void main() {
 
       container.read(homeWidgetThemeSyncProvider);
       await pumpEventQueue();
-      expect(fake.published.last, same(AppColorPalette.calmingLight));
+      expect(fake.published.last, same(AppColorPalette.classicDark));
 
       await container
           .read(appearanceProvider.notifier)
-          .setBrightnessMode(AppBrightnessMode.dark);
-      expect(fake.published.last, same(AppColorPalette.carbonMonoDark));
+          .setFamily(AppThemeFamily.neoWhite);
+      expect(fake.published.last, same(AppColorPalette.sportLight));
     });
   });
 }

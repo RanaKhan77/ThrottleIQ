@@ -30,7 +30,7 @@ void main() {
     // A bare `Theme`, not `MaterialApp`: MaterialApp animates theme changes,
     // so a second pumpWidget would still resolve the previous palette.
     await tester.pumpWidget(Theme(
-      data: ThemeData(extensions: [palette]),
+      data: ThemeData(extensions: [palette, AppTypeSet.neo]),
       child: Builder(builder: (context) {
         runZonedGuarded(
           () => result = read(context),
@@ -50,15 +50,19 @@ void main() {
   }
 
   group('AppTypography.display', () {
-    testWidgets('is Space Grotesk with the Bengali fallback in both themes',
+    testWidgets(
+        'is Barlow Condensed italic with the Bengali fallback in both themes',
         (tester) async {
       for (final brightness in Brightness.values) {
         final style = await resolve(
             tester,
-            AppColorPalette.forBrightness(brightness),
+            (brightness == Brightness.dark
+                ? AppColorPalette.sportDark
+                : AppColorPalette.sportLight),
             (c) => AppTypography.display(c, 20));
-        expect(style.fontFamily, contains('SpaceGrotesk'),
+        expect(style.fontFamily, contains('BarlowCondensed'),
             reason: '$brightness');
+        expect(style.fontStyle, FontStyle.italic, reason: '$brightness');
         expect(style.fontFamilyFallback,
             contains(AppTypography.bengaliFallback.single),
             reason: '$brightness');
@@ -67,7 +71,7 @@ void main() {
 
     testWidgets('defaults its color to the palette\'s primary text',
         (tester) async {
-      const palette = AppColorPalette.carbonMonoDark;
+      const palette = AppColorPalette.sportDark;
       final style =
           await resolve(tester, palette, (c) => AppTypography.display(c, 20));
       expect(style.color, palette.textPrimary);
@@ -77,9 +81,9 @@ void main() {
   group('cockpit tokens', () {
     testWidgets('hold the live-ride legibility floor (labels 14, values 20)',
         (tester) async {
-      final label = await resolve(tester, AppColorPalette.carbonMonoDark,
+      final label = await resolve(tester, AppColorPalette.sportDark,
           (c) => AppTypography.cockpitLabel(c));
-      final value = await resolve(tester, AppColorPalette.carbonMonoDark,
+      final value = await resolve(tester, AppColorPalette.sportDark,
           (c) => AppTypography.cockpitValue(c));
       expect(label.fontSize, greaterThanOrEqualTo(14));
       expect(value.fontSize, greaterThanOrEqualTo(20));

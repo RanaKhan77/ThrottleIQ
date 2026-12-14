@@ -128,48 +128,6 @@ abstract class AppLocalizations {
   /// **'Appearance'**
   String get appearanceSection;
 
-  /// Label above the Dark/Light brightness selector.
-  ///
-  /// In en, this message translates to:
-  /// **'Brightness'**
-  String get brightnessFieldLabel;
-
-  /// Name of the dark brightness option.
-  ///
-  /// In en, this message translates to:
-  /// **'Dark'**
-  String get brightnessDarkLabel;
-
-  /// One-line description under the Dark brightness option.
-  ///
-  /// In en, this message translates to:
-  /// **'Dark base'**
-  String get brightnessDarkDescription;
-
-  /// Name of the light brightness option.
-  ///
-  /// In en, this message translates to:
-  /// **'Light'**
-  String get brightnessLightLabel;
-
-  /// One-line description under the Light brightness option.
-  ///
-  /// In en, this message translates to:
-  /// **'Light base'**
-  String get brightnessLightDescription;
-
-  /// Appearance option that follows the OS light/dark setting.
-  ///
-  /// In en, this message translates to:
-  /// **'System'**
-  String get brightnessSystemLabel;
-
-  /// Sub-label under the System brightness option.
-  ///
-  /// In en, this message translates to:
-  /// **'Match your phone'**
-  String get brightnessSystemDescription;
-
   /// Section header for the app language control.
   ///
   /// In en, this message translates to:
@@ -1879,6 +1837,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep riding'**
   String get keepRiding;
+
+  /// End-ride sheet toggle shown when the bike has not moved for 5+ minutes; on, the ride is cut back to when it stopped. {time} is a clock time like 4:12 PM.
+  ///
+  /// In en, this message translates to:
+  /// **'End at {time}, when the bike stopped'**
+  String endRideCutIdle(String time);
+
+  /// Second line of the endRideCutIdle toggle: how much of the ride's end is dropped (walking, lifts, phone left on).
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves out the last {minutes} min off the bike.'**
+  String endRideCutIdleDetail(int minutes);
 
   /// Label in end_ride_sheet.
   ///
@@ -8358,6 +8328,18 @@ abstract class AppLocalizations {
   /// **'Your phone stopped ThrottleIQ mid-ride. Tap to resume your ride.'**
   String get notifRecordingStoppedBody;
 
+  /// Notification title when a recording ride's bike has not moved for 5 minutes (rider probably forgot to end it).
+  ///
+  /// In en, this message translates to:
+  /// **'Still riding?'**
+  String get notifForgottenRideTitle;
+
+  /// Body of the forgotten-ride notification. {time} is a clock time like 4:12 PM.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bike hasn\'t moved since {time}. Open ThrottleIQ to end the ride there.'**
+  String notifForgottenRideBody(String time);
+
   /// Body of the recording-stopped notification when the background takeover gave up after the bike sat still; the ride waits for restore.
   ///
   /// In en, this message translates to:
@@ -8802,23 +8784,23 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Includes 1 ride you didn\'t record} other{Includes {count} rides you didn\'t record}}'**
   String autoSummaryNotRecorded(int count);
 
-  /// Title of the auto-tracking history sheet and its entry row in Settings.
+  /// Settings row under the auto-tracking switch; opens the Rides list, where detected rides now appear (#261).
   ///
   /// In en, this message translates to:
-  /// **'Daily ride summaries'**
-  String get dailySummariesTitle;
+  /// **'Detected rides are in your Rides list'**
+  String get autoTrackingSeeRides;
 
-  /// Subtitle of the auto-tracking daily summaries sheet.
+  /// Small mark on the ride detail screen for a ride auto-tracking detected rather than the rider recording it.
   ///
   /// In en, this message translates to:
-  /// **'Riding auto-tracking caught is joined across traffic stops and counted once per journey, together with the rides you recorded.'**
-  String get dailySummariesSubtitle;
+  /// **'Auto-detected'**
+  String get autoDetectedBadge;
 
-  /// Empty state of the auto-tracking daily summaries sheet.
+  /// Tooltip and screen-reader label of the Auto-detected mark; tapping opens the bug report sheet for this ride.
   ///
   /// In en, this message translates to:
-  /// **'No riding in the last two weeks.'**
-  String get dailySummariesEmpty;
+  /// **'Auto-detected ride. Tap to report a problem with it.'**
+  String get autoDetectedReportHint;
 
   /// Maintenance redesign (issues §95).
   ///
@@ -11898,6 +11880,420 @@ abstract class AppLocalizations {
   /// **'Done. Your tabs now show only what you use.'**
   String get modulesUpdatedSnack;
 
+  /// Simple mode Rides tab: title of the km-per-day bar chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get simpleRidesWeekTitle;
+
+  /// Simple mode Rides tab: heading above the list of rides.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rides'**
+  String get simpleRidesListTitle;
+
+  /// Simple mode ride detail: label under the ride's estimated fuel cost in taka.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel cost (estimate)'**
+  String get simpleRidesFuel;
+
+  /// Screen-reader label for the Rides tab bar chart. {days} is a list like 'Mon 12 km, Tue 0 km'.
+  ///
+  /// In en, this message translates to:
+  /// **'Kilometres ridden each day, last 7 days: {days}'**
+  String simpleRidesWeekSemantics(String days);
+
+  /// Simple mode ride card: estimated fuel cost of the ride in taka.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel about ৳{amount}'**
+  String simpleRidesFuelCost(String amount);
+
+  /// Simple mode ride time, an hour or more.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String simpleRidesDurationHm(int hours, int minutes);
+
+  /// Simple mode ride time, under an hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String simpleRidesDurationM(int minutes);
+
+  /// Simple mode Rides tab empty state title.
+  ///
+  /// In en, this message translates to:
+  /// **'No rides yet'**
+  String get simpleRidesEmptyTitle;
+
+  /// Simple mode Rides tab empty state body.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a ride and it shows up here with its distance, time and fuel cost.'**
+  String get simpleRidesEmptyBody;
+
+  /// Simple mode Rides tab empty state button: starts recording a ride.
+  ///
+  /// In en, this message translates to:
+  /// **'START RIDE'**
+  String get simpleRidesStartRide;
+
+  /// Simple mode Rides tab when there is no bike.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your bike first'**
+  String get simpleRidesNoBikeTitle;
+
+  /// Simple mode Rides tab when there is no bike.
+  ///
+  /// In en, this message translates to:
+  /// **'Rides are saved to your bike, so add it to start.'**
+  String get simpleRidesNoBikeBody;
+
+  /// Simple mode Rides tab button that opens the add-bike form.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bike'**
+  String get simpleRidesAddBike;
+
+  /// Simple mode ride detail: distance label.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get simpleRidesDistance;
+
+  /// Simple mode ride detail: ride time label.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get simpleRidesTime;
+
+  /// Simple mode ride detail: top speed label.
+  ///
+  /// In en, this message translates to:
+  /// **'Top speed'**
+  String get simpleRidesTopSpeed;
+
+  /// Simple mode ride detail: average speed label.
+  ///
+  /// In en, this message translates to:
+  /// **'Average speed'**
+  String get simpleRidesAvgSpeed;
+
+  /// Simple mode ride detail when the ride can't be found.
+  ///
+  /// In en, this message translates to:
+  /// **'This ride isn\'t on this phone.'**
+  String get simpleRidesNotFound;
+
+  /// Simple mode Bike tab: maintenance checklist title.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get simpleBikeChecksTitle;
+
+  /// Simple mode Bike tab: a check that isn't due yet.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get simpleBikeCheckOk;
+
+  /// Simple mode Bike tab: button that logs a service as done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get simpleBikeCheckDone;
+
+  /// Simple mode Bike tab: the folded row holding the maintenance checks that aren't due yet; tap to show them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 check is fine} other{{count} checks are fine}}'**
+  String simpleBikeChecksFine(int count);
+
+  /// Simple mode Bike tab when no maintenance checks are tracked.
+  ///
+  /// In en, this message translates to:
+  /// **'No checks set up yet. Tell us when each was last done and we\'ll remind you.'**
+  String get simpleBikeSetupBody;
+
+  /// Simple mode Bike tab button that opens maintenance setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up maintenance'**
+  String get simpleBikeSetupAction;
+
+  /// Simple mode Bike tab: fuel fill-ups title.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel history'**
+  String get simpleBikeFuelTitle;
+
+  /// Simple mode Bike tab when no fuel is logged.
+  ///
+  /// In en, this message translates to:
+  /// **'No fill-ups yet.'**
+  String get simpleBikeFuelEmpty;
+
+  /// Simple mode Bike tab button that opens the fuel fill-up form.
+  ///
+  /// In en, this message translates to:
+  /// **'Add fuel'**
+  String get simpleBikeAddFuel;
+
+  /// Simple mode Bike tab: litres in one fill-up.
+  ///
+  /// In en, this message translates to:
+  /// **'{litres} L'**
+  String simpleBikeFuelLitres(String litres);
+
+  /// Simple mode Bike tab: nearby fuel stations and mechanics title.
+  ///
+  /// In en, this message translates to:
+  /// **'Find nearby'**
+  String get simpleBikeNearbyTitle;
+
+  /// Simple mode Bike tab button; uses location only when tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Find fuel and mechanics near me'**
+  String get simpleBikeNearbyAction;
+
+  /// Simple mode Bike tab: nearby fuel stations heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel stations'**
+  String get simpleBikeNearbyFuel;
+
+  /// Simple mode Bike tab: nearby mechanics heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Mechanics'**
+  String get simpleBikeNearbyGarage;
+
+  /// Simple mode Bike tab when no place of that kind is nearby.
+  ///
+  /// In en, this message translates to:
+  /// **'None found within 15 km.'**
+  String get simpleBikeNearbyNone;
+
+  /// Simple mode Bike tab: distance to a nearby place.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km away'**
+  String simpleBikeNearbyDistance(String km);
+
+  /// Simple mode Bike tab when there is no bike.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your bike first'**
+  String get simpleBikeNoBikeTitle;
+
+  /// Simple mode Bike tab when there is no bike.
+  ///
+  /// In en, this message translates to:
+  /// **'Its service checks, fuel and papers show up here.'**
+  String get simpleBikeNoBikeBody;
+
+  /// Simple mode Bike tab button that opens the add-bike form.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bike'**
+  String get simpleBikeAddBike;
+
+  /// Settings → Your ThrottleIQ: Simple mode (ThrottleEZ) switch title.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple mode'**
+  String get simpleModeTitle;
+
+  /// Settings → Your ThrottleIQ: Simple mode switch subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Just the basics: big buttons, plain numbers. Turn it off any time to get everything back.'**
+  String get simpleModeSubtitle;
+
+  /// Confirm dialog title when turning Simple mode on.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Simple mode?'**
+  String get simpleModeOnTitle;
+
+  /// Confirm dialog body when turning Simple mode on.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll see just the basics. Forums, chat, the ride feed, Places, routes and detailed stats are hidden, not deleted. Turn it off any time in Settings → Advanced to get them back.'**
+  String get simpleModeOnBody;
+
+  /// Confirm button that turns Simple mode on.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Simple'**
+  String get simpleModeOnAction;
+
+  /// Simple mode bottom-nav label for the Home tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get simpleModeNavHome;
+
+  /// Simple mode bottom-nav label for the Bike tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike'**
+  String get simpleModeNavBike;
+
+  /// Snack after turning Simple mode off.
+  ///
+  /// In en, this message translates to:
+  /// **'Full app is back.'**
+  String get simpleModeOffSnack;
+
+  /// Settings → Advanced → Your ThrottleIQ, in Simple mode with Community on: replaces the community picker and says what Simple keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple mode keeps People: find riders and follow them. Forums, chat and the ride feed are hidden.'**
+  String get simpleModeCommunityPeople;
+
+  /// Settings → Your ThrottleIQ: replaces the Community picker while Simple mode is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Community is hidden in Simple mode.'**
+  String get simpleModeCommunityHidden;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Ride running: open it'**
+  String get simpleHomeOpenRide;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Add your bike to see your rides, fuel and service in one place.'**
+  String get simpleHomeNoBike;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'No fuel added yet. Add your next fill to see what you spend and your mileage.'**
+  String get simpleHomeNoFuel;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get simpleHomeThisMonth;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'km ridden'**
+  String get simpleHomeKmRidden;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'spent on fuel'**
+  String get simpleHomeFuelSpent;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage {kmpl} km/L · good'**
+  String simpleHomeMileageGood(String kmpl);
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage {kmpl} km/L · okay'**
+  String simpleHomeMileageOkay(String kmpl);
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage {kmpl} km/L · lower than usual'**
+  String simpleHomeMileageLow(String kmpl);
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Your usual: {kmpl} km/L'**
+  String simpleHomeMileageAverage(String kmpl);
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage: not enough data yet. Fill the tank full twice to see it.'**
+  String get simpleHomeMileageNotEnough;
+
+  /// Simple mode Home tab (#241): one measured full-to-full stretch, so a km/L but no good/low verdict yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage {kmpl} km/L · one more full tank to judge it'**
+  String simpleHomeMileageFirst(String kmpl);
+
+  /// Simple mode: tooltip and screen-reader label of the red SOS button in every Simple tab's app bar; opens the call-family sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get simpleHomeHelp;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get simpleHomeHelpTitle;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Call a family contact, or text them where you are. Nothing is sent until you press send in your messages app.'**
+  String get simpleHomeHelpBody;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Send my location'**
+  String get simpleHomeSendLocation;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'I need help. I\'m here: {link}'**
+  String simpleHomeLocationSms(String link);
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location. Check that location is on, then try again.'**
+  String get simpleHomeLocationFailed;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open your messages app.'**
+  String get simpleHomeSmsFailed;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t added a family contact yet.'**
+  String get simpleHomeNoContacts;
+
+  /// Simple mode Home tab (#241).
+  ///
+  /// In en, this message translates to:
+  /// **'Add a family contact'**
+  String get simpleHomeAddContact;
+
+  /// Simple mode Home tab (#241): Help sheet, the emergency contacts failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your family contacts. Check your internet, then try again.'**
+  String get simpleHomeContactsFailed;
+
   /// Settings → Your ThrottleIQ (app modules).
   ///
   /// In en, this message translates to:
@@ -11963,6 +12359,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No, just a bump'**
   String get impactAnswerBump;
+
+  /// Answer: a jump or landing, no fall.
+  ///
+  /// In en, this message translates to:
+  /// **'No, a jump or landing'**
+  String get impactAnswerJump;
+
+  /// Ride cockpit chip: off-road (jumps, trail) mode for crash detection.
+  ///
+  /// In en, this message translates to:
+  /// **'Off-road'**
+  String get rideTerrainOffRoad;
+
+  /// Tooltip on the off-road chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Off-road mode: jump landings aren\'t flagged as falls'**
+  String get rideTerrainTooltip;
 
   /// Answer: a hard stop, no fall.
   ///
@@ -12503,6 +12917,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load this rider\'s profile, so nobody was followed. Check your connection, or find them in Search.'**
   String get followLinkUnavailable;
+
+  /// Link on the maintenance screen to service history, running costs, fuel log and paperwork.
+  ///
+  /// In en, this message translates to:
+  /// **'History, costs & papers'**
+  String get maintRecordsTitle;
+
+  /// Label above the theme dropdown in Settings → Appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeSection;
+
+  /// Sub-line under the Theme section header.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours, type and corners for the whole app.'**
+  String get themeDescription;
+
+  /// Theme name: lime and magenta on carbon black. The default.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Classic'**
+  String get themeDarkClassicLabel;
+
+  /// Theme name: Neo (race red, condensed type) on a light base.
+  ///
+  /// In en, this message translates to:
+  /// **'Neo White'**
+  String get themeNeoWhiteLabel;
+
+  /// Theme name: Neo (race red, condensed type) on a dark base.
+  ///
+  /// In en, this message translates to:
+  /// **'Neo Dark'**
+  String get themeNeoDarkLabel;
+
+  /// Theme name: 70s race-poster look, mustard and rust on light.
+  ///
+  /// In en, this message translates to:
+  /// **'Retro White'**
+  String get themeRetroWhiteLabel;
+
+  /// Theme name: warm white paper, ink and blue, magazine-like.
+  ///
+  /// In en, this message translates to:
+  /// **'White Editorial'**
+  String get themeWhiteEditorialLabel;
+
+  /// Settings row that opens the batch ride export sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch export rides'**
+  String get batchExportTitle;
+
+  /// Subtitle of the batch export settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'Many rides as one GPX + one JSON, for spreadsheets or AI'**
+  String get batchExportSubtitle;
+
+  /// Bike filter option that includes every bike.
+  ///
+  /// In en, this message translates to:
+  /// **'All bikes'**
+  String get batchExportAllBikes;
+
+  /// Date filter button label when no range is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Any date'**
+  String get batchExportAnyDate;
+
+  /// Field: skip rides shorter than this many km.
+  ///
+  /// In en, this message translates to:
+  /// **'Min km'**
+  String get batchExportMinKm;
+
+  /// Field: skip rides longer than this many km.
+  ///
+  /// In en, this message translates to:
+  /// **'Max km'**
+  String get batchExportMaxKm;
+
+  /// Button that runs the batch export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get batchExportAction;
+
+  /// Snackbar when the batch export filters match nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No finished rides match these filters'**
+  String get batchExportNoRides;
 }
 
 class _AppLocalizationsDelegate

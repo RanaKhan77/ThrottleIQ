@@ -29,6 +29,11 @@ class SensorConstants {
   // number in ride_recording_provider.dart's _onPosition)
   static const double maxGpsAccuracyM = 25.0;
 
+  // A fix counts toward a ride's MAX speed only at this accuracy or better
+  // (#258): the fused warm-up burst after a stop read 92 km/h at 9.7-12.5 m
+  // while the idle fixes around it sat at 5 m. See countsTowardMaxSpeed.
+  static const double maxSpeedFixAccuracyM = 8.0;
+
   // Crash detection threshold for the legacy GPS-derived path in
   // EventDetector.detect. GPS speed deltas can never reach this on a live
   // ride (speeds above maxPlausibleSpeedMs are rejected), which is why the
@@ -51,6 +56,11 @@ class SensorConstants {
   // 10-50 ms impact, and a pocket or bag softens it; the 14 Oct 2026 crash
   // (DOCS/General/CRASH TESTING) may never have reached 4 g. Also uncalibrated.
   static const double impactAskThreshold = 24.5; // m/s² (~2.5 g)
+
+  // Off-road mode (jumps, whoops): the bar for any impact rises to this, so a
+  // landing is not asked about. Uncalibrated: compare tier-1 counts and answers
+  // from rides with terrain=offRoad before trusting it.
+  static const double impactAskThresholdOffRoad = 49.0; // m/s² (~5 g)
 
   // A run of samples pinned near the ride's max only counts as a saturated
   // spike above this floor, so a phone at rest (all samples ≈ 0 = the max)

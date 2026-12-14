@@ -880,11 +880,12 @@ The fixed rows are in `issues_fixed.md` §123. Still open:
 - **firebase-admin 14 in `scripts/`:** stays on 13.10; 14 drops `admin.firestore()` / `admin.auth()` / `admin.credential`, used about 80 times in the scripts. Optional: add `/scripts` to `.github/dependabot.yml`.
 - **Owner-only (GitHub #92 #93 #94 #96 #97):** account cleanup, media upload limits, API key restrictions, `secret/`, functions on Blaze. Rules deployed 2026-10-31. Details in the owner's private notes (`DOCS/private/`, git-ignored).
 
-## 124. osv-scanner ignores two functions advisories until 2026-12-31 (2026-10-31)
+## 124. osv-scanner ignores glob/minimatch advisories until 2026-12-31 (2026-10-31, updated 2026-12-09)
 The `security / dependencies` job failed on `1044c3ea`: GHSA-3g3m-2fjr-6pw4 (`glob` 10.5.0) and GHSA-g3hv-75wg-m249 (`minimatch` 9.0.9), published 2026-10-30, in `functions/package-lock.json` only. Path: `firebase-admin` > `@google-cloud/firestore` > `@google-cloud/firestore-api` > `google-gax` 5.0.8 > `rimraf` 5 > `glob` > `minimatch`. `google-gax` declares `rimraf` but its build never requires it, so neither package loads. Fixes exist only in `glob` 14 / `minimatch` 11.
 - **Done:** `functions/osv-scanner.toml` ignores both IDs until 2026-12-31, with reasons.
 - **Confirmed:** the `security` run on `65353330` is green.
-- **Open:** when the ignore expires, check whether `google-gax` dropped `rimraf`; if not, extend it or override.
+- **2026-12-09:** the job failed again on 12 packages (52 advisories) in `functions/` and `scripts/`. Fixed: overrides for `tar` ^8.1.5 (`scripts/` only; `firebase-tools` 15.38 still asks for ^7.5.21) and `websocket-driver` ^0.8.3, plus in-range updates of `cross-spawn` 7.1.1, `fast-xml-parser` 5.12.1 and `ws` 8.23. Two new advisories on the same chain, GHSA-c6wh-w8c3-cv3g (`glob`, ignore patterns with braces in root) and GHSA-c859-jr93-m5j4 (`minimatch.escape`), are ignored until 2026-12-31 in both `osv-scanner.toml` files. In `scripts/` that `glob` is also loaded by `firebase-tools` (dev tooling, our own fixed patterns).
+- **Open:** when the ignores expire (2026-12-31), check whether `google-gax` dropped `rimraf` and `firebase-tools` moved to `glob` 14 / `tar` 8; if so, drop the ignores and the `tar` override, otherwise extend them.
 
 ## 125. Before a public bug bounty: security docs leak and drift (2026-11-01)
 Found while planning the swag bug bounty (published 2026-11-01, GitHub #166).
@@ -924,3 +925,28 @@ Shared rides and public routes now hide each end inside a circle around a secret
 
 ## 130. Social "You don't have permission to view this" on an iPhone build: cause was a missing flag, not the rules (2026-11-09, FIXED for that build)
 A release build installed with plain `flutter run --release` (no `--dart-define=APP_CHECK_DEBUG=true`) uses App Attest, which the personal Apple team cannot pass, so Firestore (App Check enforced since 2026-11-01) refused every read with `permission-denied`: Social Rides stayed loading, People and Forums showed `errPermissionDenied`. Fix: build with `scripts/deploy.sh` or add `--dart-define=APP_CHECK_DEBUG=true` (the owner's debug token is already registered; `guides/app_check.md` option B). Never put that flag in the AAB. The rules were also redeployed from `main` (`629cd4ab`) the same day, which was not needed for this bug. Hit again on the +40 install (2026-11-12); the deploy skill's step 3 and `.agents/rules/deploy.md` now carry the flag (fixed 2026-11-12, uncommitted).
+
+## 131. Forgotten ride cut: open checks (2026-12-04, branch `feat/forgotten-ride-cutoff`, uncommitted)
+"Still riding?" notification after 5 min still + an end-sheet switch that cuts the ride back to when the bike stopped (`features.md`, "Forgotten ride cut").
+- **Device checks.** Not run on a phone. Check the notification fires with the screen off (Android foreground service; iOS may suspend the app while still, so it can be late), and the cut on a real forgotten ride (distance, time, elevation on the summary).
+- **Jam false alarms.** A 5+ min crawl under ~11 km/h also gets the notification once. Tune `ForgottenRideWatch.vehicleSpeedMs` / `idleLimit` if testers complain.
+- **Not auto-ended.** Recording and live sharing keep running until the rider ends the ride; auto-end/auto-pause is an owner decision.
+- **Not rebuilt after a cut:** hard-brake/overspeed counts and lean/g peaks (tail events are rare).
+- **Bangla strings** await review (`bn_pending_review.txt`).
+
+- **Maintenance sheets (2026-11-19 review, `DOCS/thisweek/feedback.html`)**: still open: quick service and check details sheets are English-only (about 22 hardcoded labels); quick sheet has no Undo after saving; two logging UIs and two check-detail UIs overlap; `consumables_health_card.dart` may be dead code. Fixed since: CALIBRATE is hidden when a check has no config, the quick sheet warns on a low odometer, and it no longer guesses the shop kind.
+- **Key-screen goldens fail on the owner's Mac (2026-11-19)**: all 6 in `test/key_screens_golden_test.dart` (login, cockpit, Settings > Advanced) are off by ~0.4% pixels, so the macOS `scripts/check.sh` (and the pre-push hook) fails; CI skips the file. These screens didn't change, so it's probably font or Flutter version drift: confirmed: they fail the same on `39cac5c2` (before the maintenance work); regenerate with `--update-goldens`.
+
+## 132. `cla` and `Greetings` fail at startup on pull requests (2026-12-09)
+Every `pull_request_target` run of `cla.yml` and `greetings.yml` has ended in `startup_failure` since 2026-12-03 (15 on 2026-12-08, including release PR #255). The last good runs were on 2026-12-01. Neither file has changed since 2026-11-28, and both still pass on `issues` / `issue_comment` events.
+- **Likely cause:** a repo or `blankframe-tech` org Actions setting changed around 2026-12-02 (maximum workflow permissions, or the allowed-actions policy). The agent's `gh` token gets HTTP 403 on `actions/permissions`.
+- **Owner:** open a failed run (e.g. https://github.com/blankframe-tech/ThrottleIQ/actions/runs/48176819345) for the exact error, then check Settings → Actions → General for the repo and the org.
+- **Impact:** neither check is required, so merges aren't blocked, but outside contributors aren't asked to sign the CLA.
+
+## 133. Max speed and auto-ride follow-ups (2026-12-14, after #257–#262, #268)
+- **iOS accuracy unverified:** the max only counts fixes at ≤ 8 m accuracy (`SensorConstants.maxSpeedFixAccuracyM`). On the Android ride 3cf8c9b3, 207 of 235 moving fixes qualified; no iOS export with `accuracy_m` exists yet. If iOS riding runs mostly above 8 m, its max reads low. Owner: export one real iOS ride and check.
+- **First fix of a segment:** a spike on the first fix after start or resume has no previous fix to compare with; only the accuracy gate can catch it.
+- **Ungated fallback:** when no fix in a ride is ≤ 8 m, the max falls back to all non-clamped fixes, which can include a warm-up burst like #258.
+- **Old rides on other devices:** `RideMaxSpeedHeal` only heals rides whose `ride_points` are on this device; others wait for the recording device to sync. A shared ride's top-level snapshot keeps its old `maxSpeedKmh` until re-shared.
+- **Auto-detected trips older than 14 days** never become ride rows: their fixes are already purged (`AutoRidePromoter.lookback`). Detections split by a recorded ride stay summary-only.
+

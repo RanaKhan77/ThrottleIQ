@@ -32,15 +32,13 @@ final homeWidgetServiceProvider = Provider<HomeWidgetService>((ref) {
 });
 
 /// Keeps the home-screen widgets in the app's color theme: publishes the
-/// active palette now and again on every appearance change (including an OS
-/// flip while on "System"). Watched once from
+/// active palette now and again on every appearance change. Watched once from
 /// the app root so it lives as long as the app does.
 final homeWidgetThemeSyncProvider = Provider<void>((ref) {
   final service = ref.watch(homeWidgetServiceProvider);
   ref.listen<AppAppearance>(
     appearanceProvider,
-    (_, appearance) => service
-        .publishTheme(AppColorPalette.forBrightness(appearance.brightness)),
+    (_, appearance) => service.publishTheme(appearance.palette),
     fireImmediately: true,
   );
 });

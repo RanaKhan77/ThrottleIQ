@@ -19,7 +19,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   // ...and, left to itself, then tries to *download* the font, because the
-  // app ships no font assets and resolves IBM Plex at runtime. Under
+  // app ships no font assets and resolves Barlow at runtime. Under
   // flutter_test that download can never succeed (the binding installs an
   // HttpClient that fails every request), and google_fonts reports the
   // failure on a future nobody awaits — so it surfaced as "this test failed
@@ -51,48 +51,53 @@ void main() {
   }
 
   group('AppColorPalette', () {
-    test('forBrightness picks Calming for light and Carbon Mono for dark', () {
-      expect(AppColorPalette.forBrightness(Brightness.light),
-          same(AppColorPalette.calmingLight));
-      expect(AppColorPalette.forBrightness(Brightness.dark),
-          same(AppColorPalette.carbonMonoDark));
+    test('the themes are the five #260 lists, Dark Classic first', () {
+      expect(AppThemeFamily.values, [
+        AppThemeFamily.darkClassic,
+        AppThemeFamily.neoWhite,
+        AppThemeFamily.neoDark,
+        AppThemeFamily.retro,
+        AppThemeFamily.editorial,
+      ]);
+      expect(AppThemeFamily.darkClassic.palette.isDark, isTrue);
+      expect(AppThemeFamily.neoDark.palette.isDark, isTrue);
+      expect(AppThemeFamily.neoWhite.palette.isDark, isFalse);
+      expect(AppThemeFamily.retro.palette.isDark, isFalse);
+      expect(AppThemeFamily.editorial.palette.isDark, isFalse);
     });
 
-    test('isDark agrees with the brightness and the background luminance', () {
+    test('isDark agrees with the background luminance', () {
       // isDark drives ThemeData.brightness, the ColorScheme variant, the
       // status-bar icon color and which app mark is shown. A palette that
       // lies about it renders black system icons on a black bar.
-      for (final brightness in Brightness.values) {
-        final p = AppColorPalette.forBrightness(brightness);
-        expect(p.isDark, brightness == Brightness.dark, reason: '$brightness');
-        expect(p.isDark, p.background.computeLuminance() < 0.5,
-            reason: '$brightness');
+      for (final f in AppThemeFamily.values) {
+        final p = f.palette;
+        expect(p.isDark, p.background.computeLuminance() < 0.5, reason: f.name);
       }
     });
 
     test('text and accents stay readable against their own background', () {
-      for (final brightness in Brightness.values) {
-        final p = AppColorPalette.forBrightness(brightness);
+      for (final f in AppThemeFamily.values) {
+        final p = f.palette;
         expect(_contrast(p.textPrimary, p.background), greaterThan(7.0),
-            reason: '$brightness textPrimary');
+            reason: '${f.name} textPrimary');
         expect(_contrast(p.primary, p.background), greaterThanOrEqualTo(3.0),
-            reason: '$brightness primary (AA for UI components)');
-        expect(p.secondary, isNot(p.primary), reason: '$brightness');
+            reason: '${f.name} primary (AA for UI components)');
+        expect(p.secondary, isNot(p.primary), reason: f.name);
       }
     });
 
     test('the two themes keep their identities', () {
-      expect(AppColorPalette.calmingLight.background, const Color(0xFFF8F5EF));
-      expect(AppColorPalette.calmingLight.primary, const Color(0xFF517959));
-      expect(
-          AppColorPalette.carbonMonoDark.background, const Color(0xFF0D0D0D));
-      expect(AppColorPalette.carbonMonoDark.primary, const Color(0xFFC8FF3D));
+      expect(AppColorPalette.sportLight.background, const Color(0xFFF2F2F0));
+      expect(AppColorPalette.sportLight.primary, const Color(0xFFD10500));
+      expect(AppColorPalette.sportDark.background, const Color(0xFF0C0C0D));
+      expect(AppColorPalette.sportDark.primary, const Color(0xFFFF1A0D));
     });
 
     test('the palette cross-fades colors and flips isDark at the halfway point',
         () {
-      const a = AppColorPalette.carbonMonoDark;
-      const b = AppColorPalette.calmingLight;
+      const a = AppColorPalette.sportDark;
+      const b = AppColorPalette.sportLight;
       expect(a.lerp(b, 0).primary, a.primary);
       expect(a.lerp(b, 1).primary, b.primary);
       expect(a.lerp(b, 0.5).primary, Color.lerp(a.primary, b.primary, 0.5));
@@ -101,16 +106,16 @@ void main() {
     });
 
     test('copyWith overrides only what it is given', () {
-      final p = AppColorPalette.calmingLight
-          .copyWith(primary: const Color(0xFF123456));
+      final p =
+          AppColorPalette.sportLight.copyWith(primary: const Color(0xFF123456));
       expect(p.primary, const Color(0xFF123456));
-      expect(p.background, AppColorPalette.calmingLight.background);
+      expect(p.background, AppColorPalette.sportLight.background);
     });
   });
 
   group('AppShapeProfile', () {
     test('radii are ordered sm ≤ md ≤ lg ≤ xl, with a true pill', () {
-      const s = AppShapeProfile.curvy;
+      const s = AppShapeProfile.sport;
       expect(s.radiusSm, lessThanOrEqualTo(s.radiusMd));
       expect(s.radiusMd, lessThanOrEqualTo(s.radiusLg));
       expect(s.radiusLg, lessThanOrEqualTo(s.radiusXl));
@@ -131,24 +136,33 @@ void main() {
     test('registers the palette and shape for the brightness', () {
       // What `context.palette` / `context.shape` resolve through.
       for (final brightness in Brightness.values) {
-        final theme = themeFor(AppAppearance(brightness: brightness));
+        final theme = themeFor(AppAppearance(
+            family: brightness == Brightness.dark
+                ? AppThemeFamily.neoDark
+                : AppThemeFamily.neoWhite));
         expect(theme.brightness, brightness);
-        expect(theme.extension<AppColorPalette>(),
-            same(AppColorPalette.forBrightness(brightness)));
-        expect(theme.extension<AppShapeProfile>(), same(AppShapeProfile.curvy));
+        expect(
+            theme.extension<AppColorPalette>(),
+            same((brightness == Brightness.dark
+                ? AppColorPalette.sportDark
+                : AppColorPalette.sportLight)));
+        expect(theme.extension<AppShapeProfile>(), same(AppShapeProfile.sport));
         final card = theme.cardTheme.shape! as RoundedRectangleBorder;
         expect((card.borderRadius as BorderRadius).topLeft.x,
-            AppShapeProfile.curvy.radiusXl);
+            AppShapeProfile.sport.radiusXl);
       }
     });
 
     test('every named text style carries the Bengali fallback', () {
-      // None of IBM Plex Mono, IBM Plex Sans, or Space Grotesk ship Bengali
+      // Neither Barlow nor Barlow Condensed ships Bengali
       // glyphs (see AppTypography.bengaliFallback), so every style in the
       // theme needs the bundled fallback appended or Bangla text silently
       // drops to whatever face the platform substitutes.
       for (final brightness in Brightness.values) {
-        final appearance = AppAppearance(brightness: brightness);
+        final appearance = AppAppearance(
+            family: brightness == Brightness.dark
+                ? AppThemeFamily.neoDark
+                : AppThemeFamily.neoWhite);
         final textTheme = themeFor(appearance).textTheme;
         for (final textStyle in [
           textTheme.displayLarge,

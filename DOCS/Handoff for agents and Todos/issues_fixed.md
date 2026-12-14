@@ -11,6 +11,42 @@ Where only part of a section is resolved, the still-open parts are in
 
 ---
 
+## GitHub #268: a second Doppler spike right after a rejected one set the max — FIXED (2026-12-14, PR #269)
+
+Found reviewing PR #266. A spike from rest is rejected as speed 0 with `clamped = true`; the next fix then skipped the jump rule (`prev.clamped`) and the 1.2 g clamp (`prev.speedMs > 0`), so a back-to-back spike (65.9 then 60 m/s) counted in full. *Fix:* `fix_kinematics.dart` clamps a Doppler speed when the previous fix was clamped even at 0, so it is held to 0 + 12 m/s² × dt and flagged clamped (never the max). Real pull-aways after a rejected fix are kept. *Test:* `fix_kinematics_test.dart` ("a second Doppler spike right after a rejected one is clamped").
+
+---
+
+## GitHub #270: Retro's hard shadow missing on most panels — FIXED (2026-12-14, PR #271)
+
+See HANDOFF 2026-12-09/14: `context.panelShadow` (null on other themes) on `EditorialCard`, `MetricCard`, `AppCard`, `StatCard` and the hand-built bordered panels.
+
+---
+
+## GitHub #260 / #261 / #262 — SHIPPED (2026-12-14, PRs #265, #264, #263)
+
+- **#260 themes:** Dark Classic default, theme dropdown in Settings → Appearance, no brightness setting, Nocturne and Classic light dropped, old prefs migrated (`migrateLegacyTheme`).
+- **#261 auto-detected rides:** `AutoRidePromoter` puts finished detected trips in the Rides list (`is_auto = 1`); the ride detail's "Auto-detected" chip opens the bug report sheet with the ride attached; the Settings history sheet is gone.
+- **#262 Year in Review:** sample video rendered from the real pages (`DOCS/Handoffs for Non Coding Agents/year_in_review/`).
+
+---
+
+## GitHub #259: already-saved rides keep an implausible max speed — FIXED (2026-12-14, PR #267)
+
+Rides saved before #257/#258 (such as `3cf8c9b3…` at 65.94 m/s = 237 km/h) kept their stored `max_speed_ms` because `RideDao._sanitizeAndHealRides` only healed values above 70 m/s and never set `synced = 0`. *Fix:* `RideMaxSpeedHeal` (`app/lib/features/ride/data/repositories/ride_max_speed_heal.dart`, called from `app.dart` alongside `ElevationBackfill`) runs once per `ride_max_speed_heal_version` on finished rides that have saved `speed_ms > 0` points. It computes a conservative physical ceiling across thinned gaps (`<= 5 s` at 12 m/s², skipping `segment_start` pauses) and, only when the stored max exceeds that ceiling + 0.5 m/s, lowers `max_speed_ms` to `max(rebuildRideAggregates(fixes).maxSpeedMs, avg_speed_ms)` with `synced = 0` (triggering `rides_touch_updated_at` and Firestore LWW re-upload) and a concurrency guard on the prior `max_speed_ms`. *Tests:* `app/test/database/ride_max_speed_heal_test.dart` (real `sqflite_common_ffi`). *Known gaps:* rides on a device without their local `ride_points` wait for the recording device to sync; the top-level shared-ride snapshot keeps its old `maxSpeedKmh` until re-shared.
+
+---
+
+## GitHub #257 / #258: a Doppler spike from rest and a GPS warm-up burst set a 237 km/h max — FIXED (2026-12-14, PR #266; follow-up #268)
+
+Ride `3cf8c9b3…` (14 Dec, 3.8 km, Android) showed a 237 km/h max. *Cause (#257):* 2.637 s after an idle fix the phone gave a Doppler 65.9 m/s with a 198.6 m jump; §118 only rejected *derived* speeds from rest, and the 1.2 g clamp skips `prev.speedMs == 0`, so the spike (unsaved by thinning) became the max. *Cause (#258):* the fused warm-up burst after the stop (25-27 m/s for ~5 s, position and Doppler agreeing, accuracy 9.7-12.5 m against 5 m idle, altitude frozen) looks like a real launch in motion; only accuracy separates it. *Fix:* in `fix_kinematics.dart`, a Doppler speed from rest above 0 + 12 m/s² × dt is rejected like the §118 jump (speed 0, distance 0, clamped); `countsTowardMaxSpeed` lets a fix set the max only at accuracy ≤ 8 m (`SensorConstants.maxSpeedFixAccuracyM`) or unknown. The live recorder, `AutoRideReconciler` and `rebuildRideAggregates` (`StoredFix` gains `accuracyM`) take the max only from non-clamped fixes, falling back to the ungated max when no fix qualifies; the reconciler's "too slow" gate reads the ungated `peakSpeedMs`. Points, distance, average and events are unchanged. *Replay of all 264 rows plus the spike:* max 65.9 → 11.24 m/s (40.5 km/h), distance 4,010 → 3,812 m. *Tests:* `fix_kinematics_test.dart`, `auto_ride_reconciler_test.dart` (the ride's real rows, hard launch, GPX, all-poor-accuracy, clamped-spike invariant), `ride_resume_test.dart`. *Known gaps:* a spike on the first fix of a segment is caught only by the accuracy gate; a ride with mostly >8 m accuracy reads its max from the best fixes only (low, never high); `measureClearDistance` and the daily-summary ride gate still read `maxSpeedMs`. Past rides are not recomputed.
+
+---
+
+## 2026-11-26 `year_story_video_test` failed under the full suite — FIXED (with the Simple mode redesign, ThrottleEZ)
+
+- **"films every page at 1080x1920"** waited a fixed 20,000 event-loop turns for the real frame captures and file writes. On a busy `scripts/check.sh` run the turns ran out before the fake encoder started (`encoder.started!` null), twice in a row, while the test passed alone. `runUntil` now waits by wall-clock time (up to 2 minutes). Test-only; the video feature was not involved.
+
 ## 2026-11-11 Crashlytics, build 39: five crashes — FIXED (PRs #224, #226; on `main`, not yet in a shipped build)
 
 - **google_fonts "Network is unreachable" (40 crashes, 1 user):** the app fetched IBM Plex and Space Grotesk at runtime, which threw on a first launch with no network. The 6 font files it uses now ship in `app/assets/google_fonts/` (named `<Family>-<Weight>.ttf`, which google_fonts loads before fetching; the 4 test fonts moved there and Space Grotesk 500/600 were added). `test/key_screens.dart` fails if the app asks for a weight that isn't bundled; a new weight needs its file too. This supersedes the "no font assets" note in the 2026-08-11 section below.
@@ -7833,3 +7869,7 @@ Eight lanes, one worktree and one GitHub issue each, merged into `main` in this 
 ## Road-speed pool: no exact times, shuffled writes, median baseline — FIXED in code (2026-11-08), not deployed
 
 Follows §42. A pool sample (`roadSpeedSamples/{cell}/samples`) no longer carries `createdAt`. `roadSpeedSampleDocs` (`segment_speed_aggregator.dart`) builds a ride's samples with a UTC `day` number (days since the epoch) and shuffles them, and `RidePersistenceCoordinator.publishSegmentBaselines` writes them in that order with auto ids. `firestore.rules` accepts `day` (an int, today or yesterday by server time) and refuses `createdAt` or any other key. `CloudRepository.fetchRoadSpeedSamples` orders by `day`. `computeBaseline` (`speed_baseline.dart`) now returns the median and 1.4826 × MAD (`medianKmh`, `stddevKmh`), so forged rows can't pull it out of the honest range while honest rows are the majority. `scripts/oneoff/rewrite_road_speed_samples.js` (dry run by default) rewrites old samples as new docs with `day`. `privacy.html` §2 no longer says the records can't be linked by anyone; effective date 8 November 2026. *Tests:* `app/test/calculators/speed_baseline_test.dart` (200 forged rows low or high), `segment_speed_aggregator_test.dart` (doc shape, two rides in the same hour indistinguishable, write order is not route order), `scripts/test/rules/firestore_rules.test.js` (exact timestamp denied, day today/yesterday allowed, others denied), `scripts/test/rewrite_road_speed_samples.test.js`. Deploy order: `SECURITY.md` runbook step 12. Per-rider write cap: `issues_open.md` §62.12.
+
+## Bangla empty-search message showed a literal `\n` — FIXED (2026-12-01)
+
+Issue #23 (native review). PR #245 (social batch, RanaKhan77) was merged 2026-12-01 with the admin bypass, after the-abraar's approval. Review found `nothingFoundTryUsername` still double-escaped (`\\n`) in `app_bn.arb`, so the empty search state showed a literal backslash-n. The follow-up fix (PR #246, branch `fix/bn-nothing-found-newline`, one line in `app_bn.arb` plus the regenerated `app_localizations_bn.dart`) makes it a real newline, matching `app_en.arb`. *Status:* PR #246 is open, not yet merged to `main`. The generated Dart was stale on `main`; the PR's regenerated file brings it in line with the ARB. *Tests:* placeholder and newline check over all `app_bn.arb` keys against `app_en.arb`. Not checked on a device.

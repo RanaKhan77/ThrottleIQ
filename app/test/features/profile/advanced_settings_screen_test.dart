@@ -30,7 +30,10 @@ void main() {
     final container = await pump(tester);
     expect(find.byKey(const Key('indriyo_stream_url')), findsNothing);
 
-    await tester.ensureVisible(find.byKey(const Key('indriyo_enable_switch')));
+    // The list builds lazily; the Indriyo section sits below the modules.
+    await tester.scrollUntilVisible(
+        find.byKey(const Key('indriyo_enable_switch')), 200,
+        scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(
         of: find.byKey(const Key('indriyo_enable_switch')),
@@ -48,6 +51,9 @@ void main() {
     SharedPreferences.setMockInitialValues({'indriyo_enabled': true});
     final container = await pump(tester);
 
+    await tester.scrollUntilVisible(
+        find.byKey(const Key('indriyo_stream_url')), 200,
+        scrollable: find.byType(Scrollable).first);
     await tester.enterText(
         find.byKey(const Key('indriyo_stream_url')), 'not a url');
     await tester

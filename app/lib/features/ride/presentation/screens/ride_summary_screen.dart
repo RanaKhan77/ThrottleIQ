@@ -33,6 +33,7 @@ import '../../domain/calculators/speed_segments.dart';
 import '../speed_band_style.dart';
 import '../../domain/calculators/segment_speed_aggregator.dart';
 import '../../domain/calculators/speed_baseline.dart';
+import '../widgets/auto_detected_badge.dart';
 import '../widgets/bike_confirmation_card.dart';
 import '../widgets/change_bike_control.dart';
 import '../widgets/impact_question_card.dart';
@@ -298,6 +299,9 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // "Auto-detected" mark; tap to report the ride (#261).
+                AutoDetectedBadge(ride: ride),
+
                 // Only renders for an auto-detected ride whose bike the
                 // app guessed and the rider hasn't confirmed — see
                 // BikeConfirmationCard. No-op on every other ride.
@@ -549,40 +553,42 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ── Telemetry export ─────────────────────────────────────
-                EditorialLabel(l10n.telemetrySectionLabel),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
-                  children: [
-                    TextButton.icon(
-                      key: _exportJsonButtonKey,
-                      onPressed: () => _exportRide(ride,
-                          format: _ExportFormat.json,
-                          buttonKey: _exportJsonButtonKey),
-                      icon: const Icon(Icons.data_object, size: 18),
-                      label: Text(l10n.exportJsonAction),
-                    ),
-                    TextButton.icon(
-                      key: _exportGpxButtonKey,
-                      onPressed: () => _exportRide(ride,
-                          format: _ExportFormat.gpx,
-                          buttonKey: _exportGpxButtonKey),
-                      icon: const Icon(Icons.route, size: 18),
-                      label: Text(l10n.exportGpxAction),
-                    ),
-                    TextButton.icon(
-                      key: _exportCsvButtonKey,
-                      onPressed: () => _exportRide(ride,
-                          format: _ExportFormat.csv,
-                          buttonKey: _exportCsvButtonKey),
-                      icon: const Icon(Icons.table_chart_outlined, size: 18),
-                      label: Text(l10n.exportCsvAction),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
+                // ── Telemetry export (hidden in Simple mode) ─────────────
+                if (!ref.watch(appModulesProvider).simple) ...[
+                  EditorialLabel(l10n.telemetrySectionLabel),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      TextButton.icon(
+                        key: _exportJsonButtonKey,
+                        onPressed: () => _exportRide(ride,
+                            format: _ExportFormat.json,
+                            buttonKey: _exportJsonButtonKey),
+                        icon: const Icon(Icons.data_object, size: 18),
+                        label: Text(l10n.exportJsonAction),
+                      ),
+                      TextButton.icon(
+                        key: _exportGpxButtonKey,
+                        onPressed: () => _exportRide(ride,
+                            format: _ExportFormat.gpx,
+                            buttonKey: _exportGpxButtonKey),
+                        icon: const Icon(Icons.route, size: 18),
+                        label: Text(l10n.exportGpxAction),
+                      ),
+                      TextButton.icon(
+                        key: _exportCsvButtonKey,
+                        onPressed: () => _exportRide(ride,
+                            format: _ExportFormat.csv,
+                            buttonKey: _exportCsvButtonKey),
+                        icon: const Icon(Icons.table_chart_outlined, size: 18),
+                        label: Text(l10n.exportCsvAction),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 // A fall the detector missed: the only way to measure recall.
                 Align(
                   alignment: Alignment.centerLeft,
@@ -691,6 +697,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusMd),
         border: Border.all(color: context.palette.border),
@@ -784,7 +791,8 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
           // the rider's own ride, so they get the full "My Routes" flow that
           // already exists at /routes/save/:rideId instead of a one-tap
           // stand-in for it.
-          onSaveRoute: ref.read(appModulesProvider).places
+          onSaveRoute: ref.read(appModulesProvider).places &&
+                  !ref.read(appModulesProvider).simple
               ? (ctx) => ctx.push('/routes/save/${ride.id}')
               : null,
         ),
@@ -804,6 +812,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
       return Container(
         height: 200,
         decoration: BoxDecoration(
+          boxShadow: context.panelShadow,
           color: context.palette.surface,
           borderRadius: BorderRadius.circular(context.shape.radiusXl),
           border: Border.all(color: context.palette.border),
@@ -826,6 +835,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
       return Container(
         height: 200,
         decoration: BoxDecoration(
+          boxShadow: context.panelShadow,
           color: context.palette.surface,
           borderRadius: BorderRadius.circular(context.shape.radiusXl),
           border: Border.all(color: context.palette.border),
@@ -951,6 +961,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
+                      boxShadow: context.panelShadow,
                       color: context.palette.surface.withValues(alpha: 0.85),
                       borderRadius:
                           BorderRadius.circular(context.shape.radiusFull),
@@ -1021,7 +1032,8 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
                       onPressed: () => _openFullScreenMap(ride),
                       child: const Icon(Icons.fullscreen, size: 20),
                     ),
-                    if (ref.watch(appModulesProvider).places) ...[
+                    if (ref.watch(appModulesProvider).places &&
+                        !ref.watch(appModulesProvider).simple) ...[
                       const SizedBox(height: 6),
                       FloatingActionButton.small(
                         heroTag: 'ride_summary_save_route',
@@ -1135,6 +1147,7 @@ class _RideSummaryScreenState extends ConsumerState<RideSummaryScreen> {
     return Container(
       padding: const EdgeInsets.all(AppDimensions.paddingMd),
       decoration: BoxDecoration(
+        boxShadow: context.panelShadow,
         color: context.palette.surface,
         borderRadius: BorderRadius.circular(context.shape.radiusMd),
         border: Border.all(color: context.palette.border),

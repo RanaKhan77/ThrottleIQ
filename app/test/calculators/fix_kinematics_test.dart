@@ -199,6 +199,77 @@ void main() {
       expect(k.distanceDeltaM, 11);
     });
 
+    test(
+        'ride 3cf8c9b3 (#257): a Doppler spike from rest is not a 237 km/h max',
+        () {
+      // Real numbers: idle 0 at 03:10:24.323, then 65.9 m/s 2.637 s later
+      // with a 198.6 m position jump.
+      final k = evaluateFix(
+        rawSpeedMs: 65.9,
+        prev: prevFixOf(0, acceleration: 0),
+        rawDistanceM: 198.6,
+        deltaTSeconds: 2.637,
+        accuracyM: 9.7,
+      );
+      expect(k.speedMs, 0);
+      expect(k.distanceDeltaM, 0);
+      expect(k.clamped, isTrue);
+      expect(k.acceleration, isNull);
+    });
+
+    test('a second Doppler spike right after a rejected one is clamped (#268)',
+        () {
+      final first = evaluateFix(
+        rawSpeedMs: 65.9,
+        prev: prevFixOf(0, acceleration: 0),
+        rawDistanceM: 198.6,
+        deltaTSeconds: 2.637,
+        accuracyM: 9.7,
+      );
+      expect(first.clamped, isTrue);
+      final second = evaluateFix(
+        rawSpeedMs: 60,
+        prev: prevFixOf(first.speedMs,
+            acceleration: first.acceleration, clamped: first.clamped),
+        rawDistanceM: 45,
+        deltaTSeconds: 0.75,
+        accuracyM: 5,
+      );
+      expect(second.speedMs, closeTo(9, 1e-9)); // 0 + 12 m/s² x 0.75 s
+      expect(second.clamped, isTrue); // so it can't set the ride max
+      // A real pull-away after a rejected fix is kept.
+      final real = evaluateFix(
+        rawSpeedMs: 8,
+        prev: prevFixOf(0, clamped: true),
+        rawDistanceM: 8,
+        deltaTSeconds: 1,
+        accuracyM: 5,
+      );
+      expect(real.speedMs, 8);
+      expect(real.clamped, isFalse);
+    });
+
+    test('a Doppler pull-away from rest within 12 m/s² is kept', () {
+      final a = evaluateFix(
+        rawSpeedMs: 11,
+        prev: prevFixOf(0),
+        rawDistanceM: 6,
+        deltaTSeconds: 1,
+        accuracyM: 4,
+      );
+      expect(a.speedMs, 11);
+      expect(a.clamped, isFalse);
+      final b = evaluateFix(
+        rawSpeedMs: 15,
+        prev: prevFixOf(0),
+        rawDistanceM: 11,
+        deltaTSeconds: 1.5,
+        accuracyM: 4,
+      );
+      expect(b.speedMs, 15);
+      expect(b.clamped, isFalse);
+    });
+
     test('the derived-speed fallback is not capped by the Doppler rule', () {
       // No Doppler speed; 50 m in 5 s → 10 m/s derived.
       final k = evaluateFix(
@@ -249,6 +320,20 @@ void main() {
               clean[i].latitude, clean[i].longitude),
       ].fold<double>(0, (a, b) => a + b);
       expect(cleanTotal, closeTo(raw, 0.01));
+    });
+  });
+
+  group('countsTowardMaxSpeed (#258)', () {
+    test('rejects the ride 3cf8c9b3 warm-up burst accuracies', () {
+      for (final acc in [9.657, 12.449, 12.531, 12.317]) {
+        expect(countsTowardMaxSpeed(acc), isFalse, reason: '$acc m');
+      }
+    });
+
+    test('accepts good, boundary and unknown accuracy', () {
+      for (final acc in [5.091, 3.53, 8.0, null]) {
+        expect(countsTowardMaxSpeed(acc), isTrue, reason: '$acc m');
+      }
     });
   });
 }

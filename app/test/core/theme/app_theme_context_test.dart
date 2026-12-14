@@ -22,10 +22,8 @@ import 'package:throttleiq/l10n/app_localizations.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  ThemeData themeFor(AppAppearance a) => ThemeData(extensions: [
-        AppColorPalette.forBrightness(a.brightness),
-        AppShapeProfile.curvy,
-      ]);
+  ThemeData themeFor(AppAppearance a) =>
+      ThemeData(extensions: [a.palette, AppShapeProfile.sport]);
 
   Widget app(Widget probe) => ProviderScope(
         child: Consumer(builder: (context, ref, _) {
@@ -43,24 +41,24 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('a brightness change re-themes a live widget and keeps its State',
+  testWidgets('a theme change re-themes a live widget and keeps its State',
       (tester) async {
     await tester.pumpWidget(app(const _Probe()));
     await tester.pumpAndSettle();
     final probe = tester.state<_ProbeState>(find.byType(_Probe));
     probe.counter = 7; // stands in for a scroll offset / half-typed form
     expect(tester.widget<Container>(find.byKey(_Probe.swatch)).color,
-        AppColorPalette.calmingLight.primary);
+        AppColorPalette.classicDark.primary);
 
     final container =
         ProviderScope.containerOf(tester.element(find.byType(_Probe)));
     await container
         .read(appearanceProvider.notifier)
-        .setBrightnessMode(AppBrightnessMode.dark);
+        .setFamily(AppThemeFamily.neoDark);
     await tester.pumpAndSettle();
 
     expect(tester.widget<Container>(find.byKey(_Probe.swatch)).color,
-        AppColorPalette.carbonMonoDark.primary);
+        AppColorPalette.sportDark.primary);
     // ...without being remounted: same State object, same in-memory value.
     expect(tester.state<_ProbeState>(find.byType(_Probe)), same(probe));
     expect(probe.counter, 7);
@@ -77,7 +75,7 @@ void main() {
         home: _Probe()));
 
     expect(tester.widget<Container>(find.byKey(_Probe.swatch)).color,
-        AppColorPalette.calmingLight.primary);
+        AppColorPalette.classicDark.primary);
     expect(tester.widget<Text>(find.byKey(_Probe.radius)).data,
         '${AppShapeProfile.curvy.radiusMd}');
   });

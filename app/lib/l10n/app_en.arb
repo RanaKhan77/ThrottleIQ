@@ -20,34 +20,6 @@
   "@appearanceSection": {
     "description": "Section header for the theme/appearance controls."
   },
-  "brightnessFieldLabel": "Brightness",
-  "@brightnessFieldLabel": {
-    "description": "Label above the Dark/Light brightness selector."
-  },
-  "brightnessDarkLabel": "Dark",
-  "@brightnessDarkLabel": {
-    "description": "Name of the dark brightness option."
-  },
-  "brightnessDarkDescription": "Dark base",
-  "@brightnessDarkDescription": {
-    "description": "One-line description under the Dark brightness option."
-  },
-  "brightnessLightLabel": "Light",
-  "@brightnessLightLabel": {
-    "description": "Name of the light brightness option."
-  },
-  "brightnessLightDescription": "Light base",
-  "brightnessSystemLabel": "System",
-  "@brightnessSystemLabel": {
-    "description": "Appearance option that follows the OS light/dark setting."
-  },
-  "brightnessSystemDescription": "Match your phone",
-  "@brightnessSystemDescription": {
-    "description": "Sub-label under the System brightness option."
-  },
-  "@brightnessLightDescription": {
-    "description": "One-line description under the Light brightness option."
-  },
   "languageSection": "Language",
   "@languageSection": {
     "description": "Section header for the app language control."
@@ -1276,6 +1248,16 @@
   "keepRiding": "Keep riding",
   "@keepRiding": {
     "description": "Text in end_ride_sheet."
+  },
+  "endRideCutIdle": "End at {time}, when the bike stopped",
+  "@endRideCutIdle": {
+    "description": "End-ride sheet toggle shown when the bike has not moved for 5+ minutes; on, the ride is cut back to when it stopped. {time} is a clock time like 4:12 PM.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "endRideCutIdleDetail": "Leaves out the last {minutes} min off the bike.",
+  "@endRideCutIdleDetail": {
+    "description": "Second line of the endRideCutIdle toggle: how much of the ride's end is dropped (walking, lifts, phone left on).",
+    "placeholders": {"minutes": {"type": "int"}}
   },
   "endRidePressHold": "End ride. Press and hold.",
   "@endRidePressHold": {
@@ -6694,6 +6676,15 @@
   "@notifRecordingStoppedBody": {
     "description": "Body of the recording-stopped notification; tapping opens the app on the paused ride."
   },
+  "notifForgottenRideTitle": "Still riding?",
+  "@notifForgottenRideTitle": {
+    "description": "Notification title when a recording ride's bike has not moved for 5 minutes (rider probably forgot to end it)."
+  },
+  "notifForgottenRideBody": "Your bike hasn't moved since {time}. Open ThrottleIQ to end the ride there.",
+  "@notifForgottenRideBody": {
+    "description": "Body of the forgotten-ride notification. {time} is a clock time like 4:12 PM.",
+    "placeholders": {"time": {"type": "String"}}
+  },
   "notifRecordingIdleBody": "Your ride has not moved for a while, so recording paused. Open ThrottleIQ to finish.",
   "@notifRecordingIdleBody": {
     "description": "Body of the recording-stopped notification when the background takeover gave up after the bike sat still; the ride waits for restore."
@@ -7083,17 +7074,17 @@
       }
     }
   },
-  "dailySummariesTitle": "Daily ride summaries",
-  "@dailySummariesTitle": {
-    "description": "Title of the auto-tracking history sheet and its entry row in Settings."
+  "autoTrackingSeeRides": "Detected rides are in your Rides list",
+  "@autoTrackingSeeRides": {
+    "description": "Settings row under the auto-tracking switch; opens the Rides list, where detected rides now appear (#261)."
   },
-  "dailySummariesSubtitle": "Riding auto-tracking caught is joined across traffic stops and counted once per journey, together with the rides you recorded.",
-  "@dailySummariesSubtitle": {
-    "description": "Subtitle of the auto-tracking daily summaries sheet."
+  "autoDetectedBadge": "Auto-detected",
+  "@autoDetectedBadge": {
+    "description": "Small mark on the ride detail screen for a ride auto-tracking detected rather than the rider recording it."
   },
-  "dailySummariesEmpty": "No riding in the last two weeks.",
-  "@dailySummariesEmpty": {
-    "description": "Empty state of the auto-tracking daily summaries sheet."
+  "autoDetectedReportHint": "Auto-detected ride. Tap to report a problem with it.",
+  "@autoDetectedReportHint": {
+    "description": "Tooltip and screen-reader label of the Auto-detected mark; tapping opens the bug report sheet for this ride."
   },
   "adaptHardBraking": "Hard braking {rate}/100 km \u00b7 \u2212{pct}%",
   "@adaptHardBraking": {
@@ -9655,6 +9646,351 @@
   "@modulesUpdatedSnack": {
     "description": "Settings → Your ThrottleIQ (app modules)."
   },
+  "simpleRidesWeekTitle": "Last 7 days",
+  "@simpleRidesWeekTitle": {
+    "description": "Simple mode Rides tab: title of the km-per-day bar chart."
+  },
+  "simpleRidesListTitle": "Your rides",
+  "@simpleRidesListTitle": {
+    "description": "Simple mode Rides tab: heading above the list of rides."
+  },
+  "simpleRidesFuel": "Fuel cost (estimate)",
+  "@simpleRidesFuel": {
+    "description": "Simple mode ride detail: label under the ride's estimated fuel cost in taka."
+  },
+  "simpleRidesWeekSemantics": "Kilometres ridden each day, last 7 days: {days}",
+  "@simpleRidesWeekSemantics": {
+    "description": "Screen-reader label for the Rides tab bar chart. {days} is a list like 'Mon 12 km, Tue 0 km'.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "simpleRidesFuelCost": "Fuel about ৳{amount}",
+  "@simpleRidesFuelCost": {
+    "description": "Simple mode ride card: estimated fuel cost of the ride in taka.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "simpleRidesDurationHm": "{hours} h {minutes} min",
+  "@simpleRidesDurationHm": {
+    "description": "Simple mode ride time, an hour or more.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "simpleRidesDurationM": "{minutes} min",
+  "@simpleRidesDurationM": {
+    "description": "Simple mode ride time, under an hour.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "simpleRidesEmptyTitle": "No rides yet",
+  "@simpleRidesEmptyTitle": {
+    "description": "Simple mode Rides tab empty state title."
+  },
+  "simpleRidesEmptyBody": "Start a ride and it shows up here with its distance, time and fuel cost.",
+  "@simpleRidesEmptyBody": {
+    "description": "Simple mode Rides tab empty state body."
+  },
+  "simpleRidesStartRide": "START RIDE",
+  "@simpleRidesStartRide": {
+    "description": "Simple mode Rides tab empty state button: starts recording a ride."
+  },
+  "simpleRidesNoBikeTitle": "Add your bike first",
+  "@simpleRidesNoBikeTitle": {
+    "description": "Simple mode Rides tab when there is no bike."
+  },
+  "simpleRidesNoBikeBody": "Rides are saved to your bike, so add it to start.",
+  "@simpleRidesNoBikeBody": {
+    "description": "Simple mode Rides tab when there is no bike."
+  },
+  "simpleRidesAddBike": "Add bike",
+  "@simpleRidesAddBike": {
+    "description": "Simple mode Rides tab button that opens the add-bike form."
+  },
+  "simpleRidesDistance": "Distance",
+  "@simpleRidesDistance": {
+    "description": "Simple mode ride detail: distance label."
+  },
+  "simpleRidesTime": "Time",
+  "@simpleRidesTime": {
+    "description": "Simple mode ride detail: ride time label."
+  },
+  "simpleRidesTopSpeed": "Top speed",
+  "@simpleRidesTopSpeed": {
+    "description": "Simple mode ride detail: top speed label."
+  },
+  "simpleRidesAvgSpeed": "Average speed",
+  "@simpleRidesAvgSpeed": {
+    "description": "Simple mode ride detail: average speed label."
+  },
+  "simpleRidesNotFound": "This ride isn't on this phone.",
+  "@simpleRidesNotFound": {
+    "description": "Simple mode ride detail when the ride can't be found."
+  },
+  "simpleBikeChecksTitle": "Maintenance",
+  "@simpleBikeChecksTitle": {
+    "description": "Simple mode Bike tab: maintenance checklist title."
+  },
+  "simpleBikeCheckOk": "OK",
+  "@simpleBikeCheckOk": {
+    "description": "Simple mode Bike tab: a check that isn't due yet."
+  },
+  "simpleBikeCheckDone": "Done",
+  "@simpleBikeCheckDone": {
+    "description": "Simple mode Bike tab: button that logs a service as done."
+  },
+  "simpleBikeChecksFine": "{count, plural, =1{1 check is fine} other{{count} checks are fine}}",
+  "@simpleBikeChecksFine": {
+    "description": "Simple mode Bike tab: the folded row holding the maintenance checks that aren't due yet; tap to show them.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "simpleBikeSetupBody": "No checks set up yet. Tell us when each was last done and we'll remind you.",
+  "@simpleBikeSetupBody": {
+    "description": "Simple mode Bike tab when no maintenance checks are tracked."
+  },
+  "simpleBikeSetupAction": "Set up maintenance",
+  "@simpleBikeSetupAction": {
+    "description": "Simple mode Bike tab button that opens maintenance setup."
+  },
+  "simpleBikeFuelTitle": "Fuel history",
+  "@simpleBikeFuelTitle": {
+    "description": "Simple mode Bike tab: fuel fill-ups title."
+  },
+  "simpleBikeFuelEmpty": "No fill-ups yet.",
+  "@simpleBikeFuelEmpty": {
+    "description": "Simple mode Bike tab when no fuel is logged."
+  },
+  "simpleBikeAddFuel": "Add fuel",
+  "@simpleBikeAddFuel": {
+    "description": "Simple mode Bike tab button that opens the fuel fill-up form."
+  },
+  "simpleBikeFuelLitres": "{litres} L",
+  "@simpleBikeFuelLitres": {
+    "description": "Simple mode Bike tab: litres in one fill-up.",
+    "placeholders": {
+      "litres": {
+        "type": "String"
+      }
+    }
+  },
+  "simpleBikeNearbyTitle": "Find nearby",
+  "@simpleBikeNearbyTitle": {
+    "description": "Simple mode Bike tab: nearby fuel stations and mechanics title."
+  },
+  "simpleBikeNearbyAction": "Find fuel and mechanics near me",
+  "@simpleBikeNearbyAction": {
+    "description": "Simple mode Bike tab button; uses location only when tapped."
+  },
+  "simpleBikeNearbyFuel": "Fuel stations",
+  "@simpleBikeNearbyFuel": {
+    "description": "Simple mode Bike tab: nearby fuel stations heading."
+  },
+  "simpleBikeNearbyGarage": "Mechanics",
+  "@simpleBikeNearbyGarage": {
+    "description": "Simple mode Bike tab: nearby mechanics heading."
+  },
+  "simpleBikeNearbyNone": "None found within 15 km.",
+  "@simpleBikeNearbyNone": {
+    "description": "Simple mode Bike tab when no place of that kind is nearby."
+  },
+  "simpleBikeNearbyDistance": "{km} km away",
+  "@simpleBikeNearbyDistance": {
+    "description": "Simple mode Bike tab: distance to a nearby place.",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "simpleBikeNoBikeTitle": "Add your bike first",
+  "@simpleBikeNoBikeTitle": {
+    "description": "Simple mode Bike tab when there is no bike."
+  },
+  "simpleBikeNoBikeBody": "Its service checks, fuel and papers show up here.",
+  "@simpleBikeNoBikeBody": {
+    "description": "Simple mode Bike tab when there is no bike."
+  },
+  "simpleBikeAddBike": "Add bike",
+  "@simpleBikeAddBike": {
+    "description": "Simple mode Bike tab button that opens the add-bike form."
+  },
+  "simpleModeTitle": "Simple mode",
+  "@simpleModeTitle": {
+    "description": "Settings → Your ThrottleIQ: Simple mode (ThrottleEZ) switch title."
+  },
+  "simpleModeSubtitle": "Just the basics: big buttons, plain numbers. Turn it off any time to get everything back.",
+  "@simpleModeSubtitle": {
+    "description": "Settings → Your ThrottleIQ: Simple mode switch subtitle."
+  },
+  "simpleModeOnTitle": "Switch to Simple mode?",
+  "@simpleModeOnTitle": {
+    "description": "Confirm dialog title when turning Simple mode on."
+  },
+  "simpleModeOnBody": "You'll see just the basics. Forums, chat, the ride feed, Places, routes and detailed stats are hidden, not deleted. Turn it off any time in Settings → Advanced to get them back.",
+  "@simpleModeOnBody": {
+    "description": "Confirm dialog body when turning Simple mode on."
+  },
+  "simpleModeOnAction": "Switch to Simple",
+  "@simpleModeOnAction": {
+    "description": "Confirm button that turns Simple mode on."
+  },
+  "simpleModeNavHome": "Home",
+  "@simpleModeNavHome": {
+    "description": "Simple mode bottom-nav label for the Home tab."
+  },
+  "simpleModeNavBike": "Bike",
+  "@simpleModeNavBike": {
+    "description": "Simple mode bottom-nav label for the Bike tab."
+  },
+  "simpleModeOffSnack": "Full app is back.",
+  "@simpleModeOffSnack": {
+    "description": "Snack after turning Simple mode off."
+  },
+  "simpleModeCommunityPeople": "Simple mode keeps People: find riders and follow them. Forums, chat and the ride feed are hidden.",
+  "@simpleModeCommunityPeople": {
+    "description": "Settings → Advanced → Your ThrottleIQ, in Simple mode with Community on: replaces the community picker and says what Simple keeps."
+  },
+  "simpleModeCommunityHidden": "Community is hidden in Simple mode.",
+  "@simpleModeCommunityHidden": {
+    "description": "Settings → Your ThrottleIQ: replaces the Community picker while Simple mode is on."
+  },
+  "simpleHomeOpenRide": "Ride running: open it",
+  "@simpleHomeOpenRide": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeNoBike": "Add your bike to see your rides, fuel and service in one place.",
+  "@simpleHomeNoBike": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeNoFuel": "No fuel added yet. Add your next fill to see what you spend and your mileage.",
+  "@simpleHomeNoFuel": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeThisMonth": "This month",
+  "@simpleHomeThisMonth": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeKmRidden": "km ridden",
+  "@simpleHomeKmRidden": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeFuelSpent": "spent on fuel",
+  "@simpleHomeFuelSpent": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeMileageGood": "Mileage {kmpl} km/L · good",
+  "@simpleHomeMileageGood": {
+    "description": "Simple mode Home tab (#241).",
+    "placeholders": {
+      "kmpl": {
+        "type": "String"
+      }
+    }
+  },
+  "simpleHomeMileageOkay": "Mileage {kmpl} km/L · okay",
+  "@simpleHomeMileageOkay": {
+    "description": "Simple mode Home tab (#241).",
+    "placeholders": {
+      "kmpl": {
+        "type": "String"
+      }
+    }
+  },
+  "simpleHomeMileageLow": "Mileage {kmpl} km/L · lower than usual",
+  "@simpleHomeMileageLow": {
+    "description": "Simple mode Home tab (#241).",
+    "placeholders": {
+      "kmpl": {
+        "type": "String"
+      }
+    }
+  },
+  "simpleHomeMileageAverage": "Your usual: {kmpl} km/L",
+  "@simpleHomeMileageAverage": {
+    "description": "Simple mode Home tab (#241).",
+    "placeholders": {
+      "kmpl": {
+        "type": "String"
+      }
+    }
+  },
+  "simpleHomeMileageNotEnough": "Mileage: not enough data yet. Fill the tank full twice to see it.",
+  "@simpleHomeMileageNotEnough": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeMileageFirst": "Mileage {kmpl} km/L · one more full tank to judge it",
+  "@simpleHomeMileageFirst": {
+    "description": "Simple mode Home tab (#241): one measured full-to-full stretch, so a km/L but no good/low verdict yet.",
+    "placeholders": {
+      "kmpl": {
+        "type": "String"
+      }
+    }
+  },
+  "simpleHomeHelp": "Emergency",
+  "@simpleHomeHelp": {
+    "description": "Simple mode: tooltip and screen-reader label of the red SOS button in every Simple tab's app bar; opens the call-family sheet."
+  },
+  "simpleHomeHelpTitle": "Emergency",
+  "@simpleHomeHelpTitle": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeHelpBody": "Call a family contact, or text them where you are. Nothing is sent until you press send in your messages app.",
+  "@simpleHomeHelpBody": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeSendLocation": "Send my location",
+  "@simpleHomeSendLocation": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeLocationSms": "I need help. I'm here: {link}",
+  "@simpleHomeLocationSms": {
+    "description": "Simple mode Home tab (#241).",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "simpleHomeLocationFailed": "Couldn't get your location. Check that location is on, then try again.",
+  "@simpleHomeLocationFailed": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeSmsFailed": "Couldn't open your messages app.",
+  "@simpleHomeSmsFailed": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeNoContacts": "You haven't added a family contact yet.",
+  "@simpleHomeNoContacts": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeAddContact": "Add a family contact",
+  "@simpleHomeAddContact": {
+    "description": "Simple mode Home tab (#241)."
+  },
+  "simpleHomeContactsFailed": "Couldn't load your family contacts. Check your internet, then try again.",
+  "@simpleHomeContactsFailed": {
+    "description": "Simple mode Home tab (#241): Help sheet, the emergency contacts failed to load."
+  },
   "manualOdometerHint": "Rides aren't tracked, so update this now and then to keep service reminders accurate.",
   "@manualOdometerHint": {
     "description": "Settings → Your ThrottleIQ (app modules)."
@@ -9703,6 +10039,18 @@
   "impactAnswerBump": "No, just a bump",
   "@impactAnswerBump": {
     "description": "Answer: a pothole, rail crossing or bump."
+  },
+  "impactAnswerJump": "No, a jump or landing",
+  "@impactAnswerJump": {
+    "description": "Answer: a jump or landing, no fall."
+  },
+  "rideTerrainOffRoad": "Off-road",
+  "@rideTerrainOffRoad": {
+    "description": "Ride cockpit chip: off-road (jumps, trail) mode for crash detection."
+  },
+  "rideTerrainTooltip": "Off-road mode: jump landings aren't flagged as falls",
+  "@rideTerrainTooltip": {
+    "description": "Tooltip on the off-road chip."
   },
   "impactAnswerHardStop": "No, I braked hard",
   "@impactAnswerHardStop": {
@@ -10102,5 +10450,37 @@
   "followLinkConfirmBody": "Only follow riders you know. If they follow you back, they can see the rides and profile details you share with mutual followers.",
   "@followLinkConfirmBody": {"description": "Body of the follow-link confirm dialog: explains what following can expose."},
   "followLinkUnavailable": "Couldn't load this rider's profile, so nobody was followed. Check your connection, or find them in Search.",
-  "@followLinkUnavailable": {"description": "Shown when a follow link's rider profile can't be read (private or offline), so no follow was written."}
+  "@followLinkUnavailable": {"description": "Shown when a follow link's rider profile can't be read (private or offline), so no follow was written."},
+  "maintRecordsTitle": "History, costs & papers",
+  "@maintRecordsTitle": {"description": "Link on the maintenance screen to service history, running costs, fuel log and paperwork."},
+  "themeSection": "Theme",
+  "@themeSection": {"description": "Label above the theme dropdown in Settings → Appearance."},
+  "themeDescription": "Colours, type and corners for the whole app.",
+  "@themeDescription": {"description": "Sub-line under the Theme section header."},
+  "themeDarkClassicLabel": "Dark Classic",
+  "@themeDarkClassicLabel": {"description": "Theme name: lime and magenta on carbon black. The default."},
+  "themeNeoWhiteLabel": "Neo White",
+  "@themeNeoWhiteLabel": {"description": "Theme name: Neo (race red, condensed type) on a light base."},
+  "themeNeoDarkLabel": "Neo Dark",
+  "@themeNeoDarkLabel": {"description": "Theme name: Neo (race red, condensed type) on a dark base."},
+  "themeRetroWhiteLabel": "Retro White",
+  "@themeRetroWhiteLabel": {"description": "Theme name: 70s race-poster look, mustard and rust on light."},
+  "themeWhiteEditorialLabel": "White Editorial",
+  "@themeWhiteEditorialLabel": {"description": "Theme name: warm white paper, ink and blue, magazine-like."},
+  "batchExportTitle": "Batch export rides",
+  "@batchExportTitle": {"description": "Settings row that opens the batch ride export sheet."},
+  "batchExportSubtitle": "Many rides as one GPX + one JSON, for spreadsheets or AI",
+  "@batchExportSubtitle": {"description": "Subtitle of the batch export settings row."},
+  "batchExportAllBikes": "All bikes",
+  "@batchExportAllBikes": {"description": "Bike filter option that includes every bike."},
+  "batchExportAnyDate": "Any date",
+  "@batchExportAnyDate": {"description": "Date filter button label when no range is picked."},
+  "batchExportMinKm": "Min km",
+  "@batchExportMinKm": {"description": "Field: skip rides shorter than this many km."},
+  "batchExportMaxKm": "Max km",
+  "@batchExportMaxKm": {"description": "Field: skip rides longer than this many km."},
+  "batchExportAction": "Export",
+  "@batchExportAction": {"description": "Button that runs the batch export."},
+  "batchExportNoRides": "No finished rides match these filters",
+  "@batchExportNoRides": {"description": "Snackbar when the batch export filters match nothing."}
 }

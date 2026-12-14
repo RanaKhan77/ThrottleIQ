@@ -48,7 +48,8 @@ void main() {
         chatBlockedProvider('other').overrideWith((ref) async => false),
       ],
       child: MaterialApp(
-        theme: AppTheme.build(const AppAppearance(brightness: Brightness.dark)),
+        theme:
+            AppTheme.build(const AppAppearance(family: AppThemeFamily.neoDark)),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const ChatRoomScreen(
@@ -59,7 +60,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    const palette = AppColorPalette.carbonMonoDark;
+    const palette = AppColorPalette.sportDark;
     final mine = tester.widget<Text>(find.text('mine'));
     expect(mine.style?.color, AppTheme.primaryButtonForeground(palette));
     expect(_contrast(mine.style!.color!, palette.primary),
@@ -102,7 +103,10 @@ void main() {
           chatBlockedProvider('other').overrideWith((ref) async => false),
         ],
         child: MaterialApp(
-          theme: AppTheme.build(AppAppearance(brightness: brightness)),
+          theme: AppTheme.build(AppAppearance(
+              family: brightness == Brightness.dark
+                  ? AppThemeFamily.neoDark
+                  : AppThemeFamily.neoWhite)),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const ChatRoomScreen(
@@ -113,7 +117,9 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      final palette = AppColorPalette.forBrightness(brightness);
+      final palette = (brightness == Brightness.dark
+          ? AppColorPalette.sportDark
+          : AppColorPalette.sportLight);
       final ownFg = AppTheme.primaryButtonForeground(palette);
       final mine = tester.widget<Text>(find.text('mine'));
       final stamp =
